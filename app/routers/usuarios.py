@@ -11,7 +11,7 @@ from ..deps import exigir_acceso_alumno, requiere_admin, requiere_staff
 
 router = APIRouter(prefix="/api", tags=["usuarios"])
 
-_COLUMNAS = "id, rol, nombre, usuario, profesor_id, email, telefono, notas, activo, creado_en"
+_COLUMNAS = "id, rol, nombre, usuario, profesor_id, email, telefono, notas, activo, creado_en, equipamiento"
 
 
 class UsuarioAlta(BaseModel):

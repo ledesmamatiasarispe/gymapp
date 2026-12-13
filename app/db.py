@@ -215,6 +215,8 @@ _COLUMNAS_NUEVAS = (
     ("entrenamiento_items", "esfuerzo", "INTEGER CHECK (esfuerzo BETWEEN 1 AND 10)"),
     ("rutina_items", "peso_kg", "REAL CHECK (peso_kg > 0)"),
     ("entrenamiento_items", "peso_kg", "REAL CHECK (peso_kg > 0)"),
+    # Con qué entrena el alumno (texto libre que escribe él): el profe lo ve al armar la rutina.
+    ("usuarios", "equipamiento", "TEXT"),
 )
 
 

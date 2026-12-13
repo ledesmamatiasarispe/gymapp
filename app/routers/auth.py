@@ -16,6 +16,10 @@ class Login(BaseModel):
     password: str
 
 
+class Equipamiento(BaseModel):
+    texto: str = ""
+
+
 class CambioClave(BaseModel):
     actual: str
     nueva: str
@@ -66,6 +70,24 @@ def tutorial_visto(clave: str = Path(pattern=r"^[a-z][a-z-]{0,39}$"),
         conn.execute("UPDATE usuarios SET tutoriales_vistos = ? WHERE id = ?", (json.dumps(vistos), user["id"]))
         conn.commit()
     return vistos
+
+
+@router.get("/equipamiento")
+def ver_equipamiento(conn: sqlite3.Connection = Depends(get_db), user: dict = Depends(usuario_actual)):
+    """Lo que el usuario tiene para entrenar (mancuernas, discos, pesa rusa…)."""
+    fila = conn.execute("SELECT equipamiento FROM usuarios WHERE id = ?", (user["id"],)).fetchone()
+    return {"texto": (fila[0] if fila else None) or ""}
+
+
+@router.put("/equipamiento")
+def guardar_equipamiento(body: Equipamiento, conn: sqlite3.Connection = Depends(get_db),
+                         user: dict = Depends(usuario_actual)):
+    texto = body.texto.strip()
+    if len(texto) > 4000:
+        raise HTTPException(422, "El texto es demasiado largo")
+    conn.execute("UPDATE usuarios SET equipamiento = ? WHERE id = ?", (texto or None, user["id"]))
+    conn.commit()
+    return {"texto": texto}
 
 
 @router.post("/cambiar-clave")

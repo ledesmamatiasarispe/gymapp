@@ -140,6 +140,7 @@ const ICON = {
   plantillas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
   ejercicios: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
   profesores: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7M12 14v4"/></svg>',
+  equipo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h20M5 8v8M8 6v12M16 6v12M19 8v8"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',
 };
 
@@ -305,6 +306,7 @@ const RUTAS = [
   [/^#\/rutina$/, () => vistaMiRutina(), 'alumno'],
   [/^#\/entrenar\/(\d+)$/, m => vistaEntrenar(+m[1]), 'alumno'],
   [/^#\/historial$/, () => vistaMiHistorial(), 'alumno'],
+  [/^#\/equipo$/, () => vistaMiEquipo(), 'alumno'],
   [/^#\/alumnos$/, () => vistaAlumnos(), 'staff'],
   [/^#\/alumnos\/(\d+)$/, m => vistaAlumno(+m[1]), 'staff'],
   [/^#\/rutinas\/(\d+)$/, m => vistaRutinaStaff(+m[1]), 'staff'],
@@ -365,7 +367,7 @@ function pintarNav() {
   menu.hidden = false;
   $('#btn-usuario').textContent = S.user.nombre;
   const items = S.user.rol === 'alumno'
-    ? [['#/rutina', 'Mi rutina', 'rutina'], ['#/historial', 'Historial', 'historial']]
+    ? [['#/rutina', 'Mi rutina', 'rutina'], ['#/historial', 'Historial', 'historial'], ['#/equipo', 'Mi equipo', 'equipo']]
     : [['#/alumnos', 'Alumnos', 'alumnos'], ['#/plantillas', 'Plantillas', 'plantillas'], ['#/ejercicios', 'Ejercicios', 'ejercicios'],
        ...(S.user.rol === 'admin' ? [['#/profesores', 'Profesores', 'profesores']] : [])];
   const actual = location.hash.split('/').slice(0, 2).join('/');
@@ -951,6 +953,22 @@ async function vistaMiHistorial() {
   ofrecerTour('historial');
 }
 
+async function vistaMiEquipo() {
+  const { texto } = await api('GET', '/api/auth/equipamiento');
+  main().innerHTML = `<h2 style="margin-bottom:6px">Mi equipo</h2>
+    <p class="sub">Anotá con qué entrenás: mancuernas, discos, pesas, colchoneta, banco… Tu profe lo ve para armarte la rutina con lo que tenés.</p>
+    <div class="panel"><form id="form-equipo">
+      ${campo('Lo que tengo para entrenar', 'texto', { tipo: 'textarea', valor: texto, extra: 'rows="8" maxlength="4000"' })}
+      <div class="pie"><button class="btn btn-primario" type="submit">Guardar</button></div>
+    </form></div>`;
+  const form = $('#form-equipo');
+  form.texto.oninput = () => { S.sucio = true; };
+  form.onsubmit = e => { e.preventDefault(); intentar(async () => {
+    await api('PUT', '/api/auth/equipamiento', { texto: form.texto.value });
+    S.sucio = false; toast('Guardado');
+  }); };
+}
+
 // ══ 5. Profe ════════════════════════════════════════════════════════════════
 
 function mostrarClave(usuario, nombre, clave, titulo = 'Acceso creado') {
@@ -1102,6 +1120,7 @@ async function vistaAlumno(id) {
       <button class="btn-ghost" id="editar">Editar datos</button>
       <button class="btn-ghost" id="reset">Resetear contraseña</button></div>
     ${a.notas ? `<div class="notas-profe"><p style="margin:0">${esc(a.notas)}</p></div>` : ''}
+    <div class="panel"><h3>Equipo con el que entrena</h3>${a.equipamiento ? `<p style="margin:0;white-space:pre-line">${esc(a.equipamiento)}</p>` : '<div class="vacio">El alumno todavía no anotó su equipo.</div>'}</div>
     <div class="panel"><div class="titulo-fila" style="margin-bottom:10px"><h3 style="margin:0">Rutinas</h3><div class="spacer"></div>
       <button class="btn-ghost" id="importar">Importar planilla</button>
       <button class="btn btn-primario" id="nueva">+ Nueva rutina</button></div>
